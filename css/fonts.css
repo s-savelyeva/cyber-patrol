@@ -1,0 +1,38 @@
+/* ============================================
+   ШРИФТЫ ДЛЯ ИГРЫ КИБЕР-ПАТРУЛЬ
+   ============================================ */
+
+/* 
+   ИНСТРУКЦИЯ ПО ДОБАВЛЕНИЮ ШРИФТОВ:
+   
+   1. Скачайте шрифты в формате .woff2 или .ttf
+   2. Поместите файлы в папку web/fonts/
+   3. Раскомментируйте и настройте @font-face ниже
+*/
+
+/* === ПРИМЕР 1: Локальный шрифт (TTF/WOFF2) === */
+/* Детский шрифт для заглавных слов */
+@font-face {
+    font-family: 'KidMainWords';
+    src: url('../fonts/kid_for_main_words.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* === ПРИМЕР 2: Google Fonts (Fredoka - детский округлый) === */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+
+/* === ПРИМЕР 3: Google Fonts (Baloo 2 - игривый детский) === */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap');
+
+/* === ПРИМЕР 4: Google Fonts (Bubblegum Sans - пузырчатый) === */
+@import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap');
+
+/* 
+   ИСПОЛЬЗОВАНИЕ В STYLE.CSS:
+   
+   font-family: 'Fredoka', sans-serif;
+   font-family: 'Baloo 2', sans-serif;
+   font-family: 'Bubblegum Sans', sans-serif;
+*/

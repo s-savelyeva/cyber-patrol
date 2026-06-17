@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+    <title>🛡️ Кибер-Патруль</title>
+    <link rel="stylesheet" href="css/fonts.css?v=24">
+    <link rel="stylesheet" href="css/style.css?v=24">
+</head>
+<body>
+    <!-- Оверлей "Поверните телефон" (только для мобильных в портретной ориентации) -->
+    <div id="rotate-overlay">
+        <div class="rotate-content">
+            <div class="rotate-icon">📱</div>
+            <h2 class="rotate-title">Поверните устройство</h2>
+            <p class="rotate-text">Для игры в <strong>Кибер-Патруль</strong><br>требуется горизонтальный режим</p>
+            <div class="rotate-arrow">↻</div>
+        </div>
+    </div>
+
+    <!-- Затемнение при смене сцен -->
+    <div id="scene-fade"></div>
+
+    <!-- Главный контейнер игры -->
+    <div id="game-container">
+        
+        <!-- Экран загрузки -->
+        <div id="splash-screen" class="screen active">
+            <div class="splash-content">
+                <h1 class="game-title-splash">КИБЕР-ПАТРУЛЬ</h1>
+                <p class="splash-subtitle">Приключение в мире кибербезопасности</p>
+
+                <!-- Блок загрузки (виден пока грузятся ресурсы) -->
+                <div class="splash-loading" id="splash-loading">
+                    <p class="splash-loading-label" id="splash-loading-label">Загрузка ресурсов...</p>
+                    <div class="splash-bar-wrap">
+                        <div class="splash-bar-fill" id="splash-bar-fill"></div>
+                    </div>
+                    <p class="splash-loading-percent" id="splash-loading-percent">0%</p>
+                </div>
+
+                <!-- Блок "нажмите любую клавишу" (скрыт до готовности) -->
+                <div class="splash-ready" id="splash-ready">
+                    <p class="splash-press-hint">Нажмите любую клавишу или коснитесь экрана</p>
+                    <p class="splash-press-sub">для продолжения</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Главное меню -->
+        <div id="main-menu" class="screen">
+            <div class="menu-content">
+                <h1 class="game-title">КИБЕР-ПАТРУЛЬ</h1>
+                <div class="menu-buttons">
+                    <button class="menu-btn menu-btn-primary" id="new-game-btn">
+                        <span class="btn-text">СТАРТ</span>
+                    </button>
+                    <button class="menu-btn menu-btn-secondary" id="episodes-btn">
+                        <span class="btn-text">Выбор эпизода</span>
+                    </button>
+                    <button class="menu-btn menu-btn-secondary" id="settings-btn">
+                        <span class="btn-text">Настройки</span>
+                    </button>
+                    <button class="menu-btn menu-btn-secondary menu-btn-minigame locked" id="minigame-btn">
+                        <span class="btn-text">Мини-игра</span>
+                        <span class="btn-lock" id="minigame-lock">Пройдите все эпизоды</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран выбора эпизодов -->
+        <div id="episodes-screen" class="screen">
+            <div class="episodes-content">
+                <h2>Выберите эпизод</h2>
+                <div id="episodes-list" class="episodes-grid">
+                    <!-- Эпизоды будут добавлены динамически -->
+                </div>
+                <button class="back-btn" id="back-to-menu">← Назад в меню</button>
+            </div>
+        </div>
+
+        <!-- Экран завершения эпизода -->
+        <div id="episode-complete-screen" class="screen">
+            <div class="episode-complete-content">
+                <h2 class="complete-title">Эпизод пройден!</h2>
+                <div class="stars-container">
+                    <div class="star" id="star-1"></div>
+                    <div class="star" id="star-2"></div>
+                    <div class="star" id="star-3"></div>
+                </div>
+                <div class="complete-score" id="complete-score">0%</div>
+                <div class="complete-buttons">
+                    <button class="btn-primary" id="complete-replay-btn">Пройти еще раз</button>
+                    <button class="btn-primary" id="complete-continue-btn">Продолжить</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран мини-игры (Вирусный Урон) -->
+        <div id="minigame-screen" class="screen">
+            <div class="minigame-wrapper">
+                <canvas id="virus-canvas"></canvas>
+                <div id="virus-ui">
+                    <div class="virus-ui-panel">
+                        <div class="virus-ui-label">Счёт</div>
+                        <div class="virus-ui-value" id="virus-score">0</div>
+                    </div>
+                    <div class="virus-ui-panel">
+                        <div class="virus-ui-label">Защита</div>
+                        <div class="virus-lives" id="virus-lives"></div>
+                    </div>
+                    <div class="virus-ui-panel">
+                        <div class="virus-ui-label">Рекорд</div>
+                        <div class="virus-ui-value" id="virus-highscore">0</div>
+                    </div>
+                </div>
+                <div id="virus-overlay">
+                    <h2 class="virus-overlay-title">ЗАЩИТНИК СИСТЕМЫ</h2>
+                    <p class="virus-overlay-sub">Помоги компьютеру работать без ошибок!</p>
+                    <button class="btn-primary" id="virus-start-btn">Играть</button>
+                    <button class="btn-primary virus-back-btn" id="virus-back-btn">Назад в меню</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран Virus Survivors -->
+        <div id="survivors-screen" class="screen">
+            <!-- Кнопки настроек и выхода ВНЕ игрового поля -->
+            <div id="vs-controls-panel" class="vs-controls-panel">
+                <button class="vs-control-btn" id="vs-settings-btn" title="Настройки"></button>
+                <button class="vs-control-btn" id="vs-exit-btn" title="Выход в меню"></button>
+            </div>
+            <div class="vs-game-container">
+                <canvas id="vs-canvas"></canvas>
+                <!-- Верхний HUD: статы и бары -->
+                <div id="vs-top-hud">
+                    <div class="vs-hud-row">
+                        <div class="vs-hud-left">
+                            <div class="vs-stat"><div class="vs-label">Время</div><div class="vs-val" id="vs-time">0:00</div></div>
+                            <div class="vs-stat"><div class="vs-label">Очищено программ</div><div class="vs-val" id="vs-kills">0</div></div>
+                            <div class="vs-stat"><div class="vs-label">Уровень</div><div class="vs-val" id="vs-level">1</div></div>
+                        </div>
+                        <div class="vs-hud-bars">
+                            <div class="vs-bar-line">
+                                <span class="vs-bar-lbl" id="vs-hp-label">HP</span>
+                                <div class="vs-bar-outer"><div class="vs-bar-inner vs-hp-bar" id="vs-hp-bar"></div></div>
+                            </div>
+                            <div class="vs-bar-line">
+                                <span class="vs-bar-lbl" id="vs-xp-label">XP</span>
+                                <div class="vs-bar-outer"><div class="vs-bar-inner vs-xp-bar" id="vs-xp-bar"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Нижняя панель MOBA-стиля: оружие и пассивки -->
+                <div id="vs-bottom-panel">
+                    <div class="vs-abilities-container" id="vs-abilities">
+                        <!-- Слоты способностей (как в DOTA) -->
+                    </div>
+                    <div class="vs-passives-container" id="vs-passives-moba">
+                        <!-- Пассивки -->
+                    </div>
+                </div>
+                <div id="vs-overlay">
+                    <h2 class="vs-overlay-title">КИБЕР-ЗАЩИТНИК</h2>
+                    <p class="vs-overlay-sub">Защищай компьютер от программных ошибок!</p>
+                    <button class="btn-primary" id="vs-play-btn">Играть</button>
+                    <button class="btn-primary vs-back-btn" id="vs-back-btn">Назад в меню</button>
+                </div>
+                <div id="vs-levelup" class="vs-levelup hidden">
+                    <h2>НОВЫЙ УРОВЕНЬ!</h2>
+                    <p class="vs-levelup-sub">Выбери инструмент защиты</p>
+                    <div class="vs-upgrade-choices" id="vs-upgrades"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Игровой экран -->
+        <div id="game-screen" class="screen">
+            
+            <!-- Фон сцены -->
+            <div id="scene-background" class="scene-bg"></div>
+
+            <!-- Персонажи -->
+            <div id="characters-container" class="characters">
+                <div class="character" id="char-left"></div>
+                <div class="character" id="char-center"></div>
+                <div class="character" id="char-right"></div>
+            </div>
+
+            <!-- UI элементы -->
+            <div id="ui-overlay">
+                <!-- Информационные карточки -->
+                <div id="info-card" class="info-card hidden">
+                    <div class="info-card-content">
+                        <h3 id="info-card-title"></h3>
+                        <div id="info-card-body"></div>
+                        <button class="btn-primary" id="info-card-close">Понятно!</button>
+                    </div>
+                </div>
+
+                <!-- Интерактивные задания -->
+                <div id="interactive-task" class="task-container hidden">
+                    <div class="task-content" id="task-content">
+                        <!-- Контент задания загружается динамически -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Диалоговое окно -->
+            <div id="dialog-box" class="dialog-box">
+                <div class="speaker-name" id="speaker-name">Дима</div>
+                <div class="dialog-text" id="dialog-text">
+                    Текст диалога появится здесь...
+                </div>
+                <div class="continue-indicator">▼</div>
+            </div>
+
+            <!-- Выборы игрока -->
+            <div id="choices-container" class="choices-container hidden">
+                <!-- Выборы добавляются динамически -->
+            </div>
+
+            <!-- Панель управления -->
+            <div id="controls-panel" class="controls-panel">
+                <button class="control-btn" id="auto-btn" title="Авто">⏯️</button>
+                <button class="control-btn" id="log-btn" title="История">📜</button>
+                <button class="control-btn" id="settings-game-btn" title="Настройки">⚙️</button>
+                <button class="control-btn" id="menu-return-btn" title="Меню">🏠</button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Модальное окно настроек (вне game-container для доступности из всех экранов) -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Настройки</h2>
+
+            <div class="settings-section">
+                <div class="setting-row">
+                    <label for="music-volume">Музыка</label>
+                    <input type="range" id="music-volume" min="0" max="100" value="50">
+                    <span id="music-volume-value">50%</span>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="setting-row">
+                    <label for="sfx-volume">Звуковые эффекты</label>
+                    <input type="range" id="sfx-volume" min="0" max="100" value="70">
+                    <span id="sfx-volume-value">70%</span>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-primary" id="settings-close">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- История диалогов -->
+    <div id="dialog-log-modal" class="modal hidden">
+        <div class="modal-content dialog-log-content">
+            <h2>История диалогов</h2>
+            <div id="dialog-log-list" class="dialog-log-list"></div>
+            <div class="modal-buttons">
+                <button class="btn-primary" id="dialog-log-close">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Выбор мини-игры -->
+    <div id="game-select-modal" class="modal hidden">
+        <div class="modal-content game-select-content">
+            <h2>Выберите игру</h2>
+            <div class="game-select-cards">
+                <div class="game-select-card" id="select-blaster">
+                    <div class="game-select-icon">&#x1F3AF;</div>
+                    <div class="game-select-name">Защитник Системы</div>
+                    <div class="game-select-desc">Помоги компьютеру! Очищай файлы и собирай полезные бонусы для обучения</div>
+                </div>
+                <div class="game-select-card" id="select-survivors">
+                    <div class="game-select-icon">&#x2694;</div>
+                    <div class="game-select-name">Кибер-Защитник</div>
+                    <div class="game-select-desc">Защищай компьютер от программных ошибок! Улучшай свои инструменты защиты</div>
+                </div>
+            </div>
+            <button class="btn-primary game-select-cancel" id="game-select-cancel">Отмена</button>
+        </div>
+    </div>
+
+    <!-- Подключаем скрипты -->
+    <script src="js/engine/ResourceLoader.js"></script>
+    <script src="js/engine/DialogEngine.js"></script>
+    <script src="js/engine/SceneManager.js"></script>
+    <script src="js/engine/CharacterManager.js"></script>
+    <script src="js/engine/SaveLoadManager.js"></script>
+    <script src="js/engine/TaskManager.js"></script>
+    <script src="js/engine/AudioManager.js"></script>
+    <script src="js/engine/VirusBlaster.js"></script>
+    <script src="js/engine/VirusSurvivors.js"></script>
+    <script src="js/data/episodes.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
