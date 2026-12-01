@@ -45,6 +45,12 @@ class CharacterManager {
             center: null,
             right: null
         };
+
+        // Когда персонаж говорил в последний раз (для выбора, кого убрать с экрана)
+        this.lastSpoken = {};
+        this._speakTick = 0;
+        // Отложенные «стирания» картинки после анимации скрытия
+        this._hideTimers = {};
     }
 
     /**
@@ -53,6 +59,10 @@ class CharacterManager {
      * @param {boolean} animate - Использовать анимацию появления
      */
     showCharacters(characters, animate = true) {
+        // Новая сцена — история реплик начинается заново
+        this.lastSpoken = {};
+        this._speakTick = 0;
+
         // Сначала скрываем всех БЕЗ анимации (мгновенно)
         this.hideAll(false);
         
@@ -98,6 +108,20 @@ class CharacterManager {
             return;
         }
 
+        // Один персонаж не может стоять на экране дважды: если он уже где-то есть — убираем оттуда
+        Object.keys(this.currentCharacters).forEach(pos => {
+            if (pos !== position && this.currentCharacters[pos] === characterName) {
+                this.hideCharacter(pos, false);
+            }
+        });
+
+        // Если персонаж только что скрывался с анимацией — отменяем стирание картинки,
+        // иначе оно сработает уже после нового появления
+        if (this._hideTimers[position]) {
+            clearTimeout(this._hideTimers[position]);
+            this._hideTimers[position] = null;
+        }
+
         // Устанавливаем изображение
         const imgUrl = this.resourceLoader.getUrl(imagePath);
         characterElement.style.backgroundImage = `url('${imgUrl}')`;
@@ -136,10 +160,16 @@ class CharacterManager {
             return;
         }
 
+        if (this._hideTimers[position]) {
+            clearTimeout(this._hideTimers[position]);
+            this._hideTimers[position] = null;
+        }
+
         if (animate) {
             characterElement.classList.remove('active');
-            setTimeout(() => {
+            this._hideTimers[position] = setTimeout(() => {
                 characterElement.style.backgroundImage = 'none';
+                this._hideTimers[position] = null;
             }, 500);
         } else {
             characterElement.classList.remove('active');
@@ -164,6 +194,8 @@ class CharacterManager {
      * @param {string} characterName - Имя говорящего
      */
     highlightSpeaker(characterName) {
+        this.lastSpoken[characterName] = ++this._speakTick;
+
         // Убираем подсветку со всех
         Object.values(this.characters).forEach(char => {
             char.classList.remove('speaking');
@@ -175,6 +207,42 @@ class CharacterManager {
                 this.characters[position].classList.add('speaking');
             }
         });
+    }
+
+    /**
+     * Убедиться, что говорящий виден на экране.
+     * Если его нет — он появляется на свободном месте. Если мест нет, уходит тот,
+     * кто в ближайших репликах не понадобится (а при равенстве — говоривший давно).
+     * @param {string} name - Имя говорящего
+     * @param {string[]} upcomingSpeakers - Говорящие в следующих репликах сцены
+     * @returns {boolean} true, если персонаж был добавлен
+     */
+    ensureSpeakerVisible(name, upcomingSpeakers = []) {
+        if (!name || !this.characterImages[name]) return false;           // рассказчик и т.п.
+        if (Object.values(this.currentCharacters).includes(name)) return false;
+
+        let position = ['center', 'right', 'left'].find(pos => !this.currentCharacters[pos]);
+
+        if (!position) {
+            const nextUse = (who) => {
+                const i = upcomingSpeakers.indexOf(who);
+                return i === -1 ? Infinity : i;
+            };
+            // Главного героя с экрана не убираем, пока есть кто-то ещё
+            const all = ['left', 'center', 'right'];
+            const others = all.filter(pos => this.currentCharacters[pos] !== 'Дима');
+            const positions = others.length ? others : all;
+            position = positions.sort((a, b) => {
+                const A = this.currentCharacters[a], B = this.currentCharacters[b];
+                const byUse = nextUse(B) - nextUse(A);               // дальше всех до следующей реплики — первым
+                if (byUse !== 0 && !Number.isNaN(byUse)) return byUse;
+                return (this.lastSpoken[A] || 0) - (this.lastSpoken[B] || 0);
+            })[0];
+            this.hideCharacter(position, false);
+        }
+
+        this.showCharacter(name, position, true);
+        return true;
     }
 
     /**

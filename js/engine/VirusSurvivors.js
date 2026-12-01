@@ -1045,7 +1045,7 @@ class VirusSurvivors {
             }
             
             // Текст под предметом
-            ctx.font='bold 12px "Baloo 2",sans-serif';
+            ctx.font='bold 12px "Nunito",sans-serif';
             ctx.fillStyle=color;
             ctx.textAlign='center';
             ctx.fillText(item.type==='magnet'?'МАГНИТ':'50 HP',sx,sy+sz*0.8+12);
@@ -1075,8 +1075,8 @@ class VirusSurvivors {
 
         this.particles.forEach(p=>{const sx=p.x-camX,sy=p.y-camY;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(sx,sy,p.size*p.life,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
         ctx.textAlign='center';
-        this.dmgNumbers.forEach(d=>{const sx=d.x-camX,sy=d.y-camY;ctx.globalAlpha=Math.max(0,d.life);ctx.fillStyle=d.color;ctx.font='bold '+d.size+'px "Baloo 2",sans-serif';ctx.fillText(d.text,sx,sy);});
-        this.floatTexts.forEach(f=>{const sx=f.x-camX,sy=f.y-camY;ctx.globalAlpha=Math.max(0,f.life);ctx.fillStyle=f.color;ctx.font='bold 14px "Baloo 2",sans-serif';ctx.textAlign='center';ctx.fillText(f.text,sx,sy);});
+        this.dmgNumbers.forEach(d=>{const sx=d.x-camX,sy=d.y-camY;ctx.globalAlpha=Math.max(0,d.life);ctx.fillStyle=d.color;ctx.font='bold '+d.size+'px "Nunito",sans-serif';ctx.fillText(d.text,sx,sy);});
+        this.floatTexts.forEach(f=>{const sx=f.x-camX,sy=f.y-camY;ctx.globalAlpha=Math.max(0,f.life);ctx.fillStyle=f.color;ctx.font='bold 14px "Nunito",sans-serif';ctx.textAlign='center';ctx.fillText(f.text,sx,sy);});
         ctx.globalAlpha=1;
     }
 

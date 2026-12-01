@@ -48,7 +48,7 @@ class CyberPatrolGame {
             if (typeof window.CP_DEV !== 'undefined' && window.CP_DEV) return true;
             return false;
         })();
-        if (this.DEBUG_MODE) console.log('🐛 DEBUG_MODE включён');
+        if (this.DEBUG_MODE) console.log('DEBUG_MODE включён');
 
         // Токен текущего запуска эпизода (для отмены старых операций при skip)
         this.episodeRunId = 0;
@@ -82,6 +82,9 @@ class CyberPatrolGame {
 
         // Ждём нажатия клавиши/клика для перехода в меню
         await this.waitForUserInput();
+
+        // Восстанавливаем сохранённый прогресс (пройденные эпизоды, звёзды)
+        this.restoreProgress();
 
         // Настройка обработчиков
         this.setupEventListeners();
@@ -423,16 +426,33 @@ class CyberPatrolGame {
         // Останавливаем музыку главного меню
         this.audioManager.stopBackgroundMusic(true); // с плавным затуханием
         
-        // Сброс состояния
+        // Прогресс (пройденные эпизоды и звёзды) НЕ сбрасываем —
+        // начинаем с первого непройденного эпизода (или с 1-го, если пройдены все)
+        const firstUncompleted = (typeof EPISODES !== 'undefined')
+            ? EPISODES.find(ep => !this.gameState.completedEpisodes.includes(ep.id))
+            : null;
+        this.gameState.currentScene = 0;
+        this.loadEpisode(firstUncompleted ? firstUncompleted.id : 1);
+    }
+
+    /**
+     * Загрузка сохранённого прогресса при старте игры
+     */
+    restoreProgress() {
+        const saved = this.saveLoadManager.load();
+        if (!saved || typeof saved !== 'object') return;
+        const ids = (typeof EPISODES !== 'undefined') ? EPISODES.map(ep => ep.id) : [];
+        const completed = Array.isArray(saved.completedEpisodes)
+            ? saved.completedEpisodes.filter(id => ids.includes(id))
+            : [];
+        const stars = (saved.episodeStars && typeof saved.episodeStars === 'object')
+            ? saved.episodeStars : {};
         this.gameState = {
-            currentEpisode: 1,
-            currentScene: 0,
-            choices: [],
-            completedEpisodes: [],
-            episodeStars: {}
+            ...this.gameState,
+            currentEpisode: ids.includes(saved.currentEpisode) ? saved.currentEpisode : 1,
+            completedEpisodes: [...new Set(completed)],
+            episodeStars: stars
         };
-        
-        this.loadEpisode(1);
     }
 
     /**
@@ -504,6 +524,35 @@ class CyberPatrolGame {
         });
 
         this.showScreen('episodes');
+
+        // Всегда начинаем с первого эпизода, затем плавно подводим
+        // к первому незавершённому (если он за пределами экрана)
+        episodesList.scrollLeft = 0;
+        const cards = episodesList.querySelectorAll('.episode-card');
+        const nextIdx = Math.min(this.gameState.completedEpisodes.length, cards.length - 1);
+        if (nextIdx > 0 && cards[nextIdx]) {
+            requestAnimationFrame(() => {
+                const card = cards[nextIdx];
+                const listRect = episodesList.getBoundingClientRect();
+                const cardRect = card.getBoundingClientRect();
+                const target = episodesList.scrollLeft + (cardRect.left - listRect.left)
+                    - (listRect.width - cardRect.width) / 2;
+                episodesList.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+            });
+        }
+
+        // Колесо мыши прокручивает ленту по горизонтали (на ПК без тачпада
+        // иначе до крайних эпизодов не добраться)
+        if (!episodesList.dataset.wheelBound) {
+            episodesList.dataset.wheelBound = '1';
+            episodesList.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
+                    episodesList.scrollWidth > episodesList.clientWidth) {
+                    e.preventDefault();
+                    episodesList.scrollLeft += e.deltaY;
+                }
+            }, { passive: false });
+        }
     }
 
     /**
@@ -632,9 +681,29 @@ class CyberPatrolGame {
                 this.audioManager.playSoundEffect('effect', dialog.musicEffect);
             }
 
-            // Сначала выполняем character actions (show/hide), чтобы персонаж появился ДО реплики
-            if (dialog.action && ['showCharacter', 'hideCharacter'].includes(dialog.action.type)) {
-                await this.handleAction(dialog.action);
+            const charAction = (dialog.action && ['showCharacter', 'hideCharacter'].includes(dialog.action.type))
+                ? dialog.action : null;
+
+            // Говорящий всегда должен быть виден (кроме сцен без персонажей, реплик «из-за кадра»
+            // с флагом offscreen и случая, когда сама реплика явно выводит его на экран)
+            const scene = this.currentEpisodeData.scenes[this.currentSceneIndex];
+            const showsSpeakerExplicitly = !!(charAction && charAction.type === 'showCharacter' &&
+                charAction.character === dialog.speaker);
+            if (dialog.speaker && !dialog.offscreen && !showsSpeakerExplicitly &&
+                scene && scene.characters && scene.characters.length > 0) {
+                this.characterManager.ensureSpeakerVisible(
+                    dialog.speaker,
+                    dialogs.slice(i + 1).map(d => d.speaker)
+                );
+            }
+
+            // Действия show/hide выполняем ДО реплики, чтобы персонаж появился заранее.
+            // Исключение: персонаж уходит и говорит именно он — тогда уйдёт ПОСЛЕ своей реплики.
+            const leavesAfterSpeaking = !!(charAction && charAction.type === 'hideCharacter' && dialog.speaker &&
+                this.characterManager.currentCharacters[charAction.position] === dialog.speaker);
+
+            if (charAction && !leavesAfterSpeaking) {
+                await this.handleAction(charAction);
                 if (runId !== this.episodeRunId) return;
             }
 
@@ -658,6 +727,11 @@ class CyberPatrolGame {
                 );
             });
             if (runId !== this.episodeRunId) return;
+
+            if (charAction && leavesAfterSpeaking) {
+                await this.handleAction(charAction);
+                if (runId !== this.episodeRunId) return;
+            }
 
             // Обрабатываем остальные действия (infoCard, task, choice) ПОСЛЕ реплики
             if (dialog.action && !['showCharacter', 'hideCharacter'].includes(dialog.action.type)) {

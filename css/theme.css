@@ -1,0 +1,618 @@
+/* ============================================
+   ТЕМА «ВЕЧЕРНЕЕ ОКНО»
+   Подключается ПОСЛЕ style.css и переопределяет оформление.
+   Язык интерфейса взят из артов игры: тёмно-синий контур,
+   плоские цвета, тёплый свет в окнах ночного города.
+   Откат: уберите <link> на theme.css в index.html.
+   ============================================ */
+
+:root {
+    --ink:      #15204a;   /* контуры, тёмный текст */
+    --ink-deep: #0c1233;   /* жёсткие тени */
+    --sky:      #22377a;   /* панели (цвет неба с фона меню) */
+    --sky-hi:   #2f4a9a;   /* светлее панели: наведение */
+    --dusk:     #e9ebf5;   /* стены комнаты: светлые поверхности */
+    --dusk-lo:  #cfd4ea;
+    --window:   #f7c15a;   /* горящее окно: единственный акцент */
+    --window-lo:#d99a2b;
+    --mint:     #4fd1a5;
+    --coral:    #ff7467;
+
+    --outline: 3px solid var(--ink);
+    --lift: 0 5px 0 var(--ink-deep);
+    --lift-hover: 0 7px 0 var(--ink-deep);
+    --lift-press: 0 1px 0 var(--ink-deep);
+}
+
+body { font-family: 'Nunito', 'Arial', sans-serif; font-weight: 600; background: var(--ink-deep); }
+
+/* Видимый фокус с клавиатуры */
+:focus-visible { outline: 3px solid var(--window); outline-offset: 3px; }
+
+/* ---------- Заставка и загрузка ---------- */
+#splash-screen,
+#episode-complete-screen {
+    background:
+        linear-gradient(rgba(21, 32, 74, 0.82), rgba(21, 32, 74, 0.82)),
+        url('../assets/photos/background/Main_background.jpg') center / cover no-repeat;
+    animation: none;
+}
+
+.game-title-splash,
+.game-title,
+.complete-title {
+    color: var(--window);
+    text-shadow: none;
+    -webkit-text-stroke: 0;
+    paint-order: stroke fill;
+    animation: none;
+}
+
+.game-title-splash {
+    font-size: 4.4rem;
+    letter-spacing: 0.04em;
+    -webkit-text-stroke: 10px var(--ink);
+    filter: drop-shadow(0 6px 0 var(--ink-deep));
+}
+
+.splash-subtitle { color: var(--dusk); font-weight: 700; }
+.splash-loading-label { color: var(--dusk); letter-spacing: 0; }
+
+.splash-bar-wrap {
+    height: 18px;
+    background: var(--ink);
+    border: 3px solid var(--ink-deep);
+    border-radius: 12px;
+    box-shadow: none;
+}
+.splash-bar-fill { background: var(--window); border-radius: 0; box-shadow: none; }
+.splash-loading-percent { color: var(--window); }
+
+.splash-press-hint {
+    color: var(--dusk);
+    text-shadow: none;
+    animation: pressBlink 1.6s steps(2, jump-none) infinite;
+}
+.splash-press-sub { color: var(--dusk-lo); animation: none; }
+@keyframes pressBlink { 50% { opacity: 0.45; } }
+
+/* ---------- Главное меню ---------- */
+#main-menu::before { background: rgba(21, 32, 74, 0.35); }
+
+.game-title {
+    font-size: 5.4rem;
+    letter-spacing: 0.03em;
+    margin-bottom: 3rem;
+    -webkit-text-stroke: 12px var(--ink);
+    filter: drop-shadow(0 7px 0 var(--ink-deep));
+    animation: fadeInDown 0.8s ease backwards;
+}
+
+.menu-buttons { gap: 1.1rem; }
+
+.menu-btn {
+    text-transform: none;
+    border: var(--outline);
+    border-radius: 14px;
+    box-shadow: var(--lift);
+    font-size: 1.45rem;
+    min-width: 340px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.btn-text { letter-spacing: 0.04em; }
+
+.menu-btn-primary {
+    background: var(--window);
+    color: var(--ink);
+    border-radius: 22px 22px 22px 8px;
+    font-size: 2.1rem;
+    padding: 1.3rem 4rem;
+    animation: fadeInUp 0.8s ease 0.3s backwards;
+}
+.menu-btn-secondary {
+    background: var(--dusk);
+    color: var(--ink);
+    animation: fadeInUp 0.8s ease backwards;
+}
+.menu-btn:hover { transform: translateY(-2px); box-shadow: var(--lift-hover); }
+.menu-btn-primary:hover { background: #ffd070; }
+.menu-btn-secondary:hover { background: #fff; }
+.menu-btn:active { transform: translateY(4px); box-shadow: var(--lift-press); }
+
+.menu-btn-minigame .btn-lock { color: var(--coral); font-weight: 800; opacity: 1; }
+.menu-btn-minigame.locked { opacity: 1; background: var(--sky); color: var(--dusk-lo); border-color: var(--ink); }
+.menu-btn-minigame.locked .btn-text { opacity: 0.8; }
+.menu-btn-minigame.locked .btn-lock { color: var(--window); }
+
+/* ---------- Выбор эпизода: окна города ---------- */
+#episodes-screen {
+    background:
+        linear-gradient(rgba(21, 32, 74, 0.78), rgba(21, 32, 74, 0.78)),
+        url('../assets/photos/background/Main_background.jpg') center / cover no-repeat;
+}
+.episodes-content h2 { color: var(--dusk); font-size: 2.4rem; letter-spacing: 0.02em; }
+
+.episode-card {
+    background: var(--window);
+    border: var(--outline);
+    border-radius: 10px 10px 6px 6px;
+    box-shadow: var(--lift);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+/* рама окна: внутренний контур */
+.episode-card::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 2px solid rgba(21, 32, 74, 0.35);
+    border-radius: 5px;
+    pointer-events: none;
+}
+.episode-card:hover { transform: translateY(-4px); box-shadow: var(--lift-hover); }
+.episode-number { color: var(--ink); font-size: 3rem; margin-bottom: 8px; }
+.episode-title { color: var(--ink); font-weight: 900; }
+.episode-description { color: #3a3f63; font-weight: 600; }
+
+/* закрытый эпизод — погасшее окно */
+.episode-card.locked {
+    background: var(--sky);
+    opacity: 1;
+    filter: none;
+    box-shadow: var(--lift);
+}
+.episode-card.locked::after { border-color: rgba(233, 235, 245, 0.18); }
+.episode-card.locked .episode-number { color: rgba(233, 235, 245, 0.45); }
+.episode-card.locked .episode-title { color: rgba(233, 235, 245, 0.7); }
+.episode-card.locked .episode-description { color: rgba(233, 235, 245, 0.5); }
+.episode-card.locked:hover { transform: none; box-shadow: var(--lift); }
+
+.episode-arrow { color: var(--dusk); text-shadow: none; opacity: 0.8; }
+
+.back-btn {
+    background: var(--dusk);
+    color: var(--ink);
+    border: var(--outline);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    box-shadow: var(--lift);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.back-btn:hover { background: #fff; color: var(--ink); transform: translateY(-2px); box-shadow: var(--lift-hover); }
+.back-btn:active { transform: translateY(4px); box-shadow: var(--lift-press); }
+
+/* ---------- Диалоговое окно ---------- */
+.dialog-box {
+    background: var(--dusk);
+    border: var(--outline);
+    border-radius: 20px 20px 20px 6px;
+    box-shadow: 0 7px 0 var(--ink-deep);
+    color: var(--ink);
+}
+.dialog-box::before { border: var(--outline); box-shadow: 0 4px 0 var(--ink-deep); }
+.dialog-box::-webkit-scrollbar-track { background: var(--dusk-lo); }
+.dialog-box::-webkit-scrollbar-thumb { background: var(--ink); }
+.speaker-name { color: var(--sky); text-shadow: none; font-size: 1.9rem; margin-bottom: 8px; }
+.dialog-text { color: var(--ink); font-weight: 700; line-height: 1.55; }
+.continue-indicator { color: var(--ink); }
+
+.choice-btn {
+    background: var(--dusk);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    border: var(--outline);
+    border-radius: 14px;
+    box-shadow: var(--lift);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.choice-btn:hover { background: var(--window); border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--lift-hover); }
+.choice-btn:active { transform: translateY(4px); box-shadow: var(--lift-press); }
+
+#auto-btn.active { filter: drop-shadow(0 0 0 transparent) brightness(1); outline: 3px solid var(--window); border-radius: 50%; }
+.control-btn:hover { transform: translateY(-2px); filter: none; }
+
+/* ---------- Кнопки ---------- */
+.btn-primary {
+    background: var(--window);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    border: var(--outline);
+    border-radius: 14px;
+    box-shadow: var(--lift);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.btn-primary:hover { background: #ffd070; transform: translateY(-2px); box-shadow: var(--lift-hover); }
+.btn-primary:active { transform: translateY(4px); box-shadow: var(--lift-press); }
+.btn-primary:disabled { background: var(--sky-hi); color: var(--dusk-lo); box-shadow: none; transform: none; }
+
+/* ---------- Окна заданий, карточки, настройки ---------- */
+.task-overlay-bg { background: rgba(12, 18, 51, 0.6); backdrop-filter: none; }
+
+.task-container,
+.info-card,
+.modal-content {
+    background: var(--sky);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    clip-path: none;
+    outline: none;
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 0 9px 0 var(--ink-deep);
+}
+.task-container { padding: 34px 44px; }
+.info-card { border-top: 4px solid var(--ink); padding: 34px 44px; }
+
+.task-container h2,
+.modal-content h2,
+.info-card-content h3 { color: var(--window); text-shadow: none; }
+.modal { background: rgba(12, 18, 51, 0.82); }
+
+.task-container > p,
+.task-subtitle { color: var(--dusk-lo); }
+
+.task-step,
+.password-result,
+.settings-section,
+.quiz-question {
+    background: var(--ink);
+    border: 3px solid var(--ink-deep);
+    border-radius: 14px;
+    box-shadow: none;
+}
+.quiz-question { color: #fff; font-weight: 700; }
+.task-question { color: #fff; border-bottom-color: rgba(233, 235, 245, 0.2); }
+
+.task-option-btn,
+.danger-item {
+    background: var(--dusk);
+    color: var(--ink);
+    border: var(--outline);
+    border-radius: 12px;
+    box-shadow: 0 4px 0 var(--ink-deep);
+    font-weight: 800;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.task-option-btn .opt-label,
+.danger-item .danger-item-label {
+    background: var(--ink);
+    border: none;
+    color: var(--window);
+    border-radius: 8px;
+}
+.task-option-btn:hover,
+.danger-item:hover {
+    background: #fff;
+    color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--ink-deep);
+}
+.task-option-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink-deep); }
+
+.task-option-btn.correct,
+.danger-item.correct { background: var(--mint); border-color: var(--ink); color: var(--ink); }
+.danger-item.missed { background: var(--mint); border-color: var(--ink); color: var(--ink); opacity: 1; }
+.task-option-btn.incorrect,
+.danger-item.incorrect { background: var(--sky-hi); border-color: var(--ink); color: var(--dusk-lo); opacity: 0.65; }
+.task-option-btn.correct .opt-label,
+.danger-item.correct .danger-item-label { background: var(--ink); color: var(--mint); }
+.danger-item.missed .danger-item-label { background: var(--ink); color: var(--mint); }
+.task-option-btn.incorrect .opt-label,
+.danger-item.incorrect .danger-item-label { background: var(--ink); color: var(--dusk-lo); }
+.danger-item.selected { background: var(--window); border-color: var(--ink); }
+.danger-item.selected .danger-item-label { background: var(--ink); color: var(--window); }
+.danger-item.safe-ok { background: var(--sky-hi); border-color: var(--ink); opacity: 0.7; box-shadow: none; color: var(--dusk-lo); }
+.danger-item.safe-ok .danger-item-label { background: var(--ink); color: var(--dusk-lo); }
+.task-option-btn:disabled { opacity: 1; }
+.task-option-btn:disabled:not(.correct) { opacity: 0.6; }
+
+.result-correct,
+.result-incorrect {
+    background: var(--ink);
+    border: 3px solid var(--mint);
+    border-radius: 14px;
+    color: #fff;
+}
+.result-incorrect { border-color: var(--coral); }
+.result-correct h3 { color: var(--mint); }
+.result-incorrect h3 { color: var(--coral); }
+
+.tf-btn { border: var(--outline); border-radius: 14px; box-shadow: 0 5px 0 var(--ink-deep); font-weight: 900; }
+.tf-true { background: var(--mint); color: var(--ink); }
+.tf-false { background: var(--coral); color: var(--ink); }
+.tf-true:hover, .tf-false:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--ink-deep); }
+.tf-btn.correct { background: var(--mint) !important; border-color: var(--ink) !important; color: var(--ink) !important; }
+.tf-btn.incorrect { background: var(--coral) !important; border-color: var(--ink) !important; color: var(--ink) !important; }
+.tf-statement { background: var(--ink); border: 3px solid var(--ink-deep); border-radius: 14px; color: #fff; }
+.tf-results-bar { background: var(--ink); border: 3px solid var(--ink-deep); border-radius: 12px; }
+.tf-results-fill { background: var(--window); border-radius: 0; box-shadow: none; }
+
+.task-input { background: var(--ink); border: 3px solid var(--ink-deep); border-radius: 12px; color: #fff; }
+.task-input:focus { border-color: var(--window); box-shadow: none; }
+
+/* ---------- Итог эпизода ---------- */
+.complete-title { font-size: 3.2rem; -webkit-text-stroke: 9px var(--ink); filter: drop-shadow(0 5px 0 var(--ink-deep)); }
+.complete-score { color: var(--dusk); text-shadow: none; }
+.star .star-fill,
+.star svg polygon { filter: none; }
+.star.visible .star-empty { stroke: var(--dusk-lo); }
+
+/* ---------- Анимации: уважаем настройку «меньше движения» ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Звёзды на карточках эпизодов ---------- */
+.episode-star svg polygon { fill: none; stroke: rgba(21, 32, 74, 0.4); }
+.episode-star.filled svg polygon { fill: var(--ink); stroke: var(--ink); }
+.episode-card.locked .episode-star svg polygon { stroke: rgba(233, 235, 245, 0.3); }
+
+/* Точки прогресса «Правда или ложь» */
+.tf-dot { background: var(--ink); border: 2px solid var(--ink-deep); box-shadow: none; }
+.tf-dot.done { background: var(--dusk-lo); }
+.tf-dot.current { background: var(--window); box-shadow: none; transform: scale(1.25); }
+
+/* Заставка: заголовок в одну строку */
+.splash-content { max-width: 980px; }
+.game-title-splash { font-size: 4.6rem; white-space: nowrap; }
+
+/* Описания ситуаций в заданиях */
+.danger-description,
+.scenario-description {
+    background: var(--ink);
+    border: 3px solid var(--ink-deep);
+    border-radius: 14px;
+    color: #fff;
+    font-weight: 700;
+}
+.danger-instruction { color: var(--dusk-lo); }
+
+/* После проверки результат важнее состояния «выбрано» */
+.danger-item.selected.correct { background: var(--mint); }
+.danger-item.selected.correct .danger-item-label { background: var(--ink); color: var(--mint); }
+.danger-item.selected.incorrect { background: var(--sky-hi); }
+.danger-item.selected.incorrect .danger-item-label { background: var(--ink); color: var(--dusk-lo); }
+
+/* Телефон в горизонтальной ориентации */
+@media (max-height: 500px) {
+    .episodes-content { padding: 6px 12px; justify-content: center; }
+    .episodes-content h2 { font-size: 1.3rem; margin-bottom: 0; }
+    .episodes-grid { padding: 8px 16px 10px; }
+    .episode-card { width: 170px; min-width: 170px; padding: 12px 12px; }
+    .episode-card::after { inset: 5px; }
+    .episode-number { font-size: 1.7rem; margin-bottom: 2px; }
+    .episode-title { font-size: 0.95rem; margin-bottom: 4px; }
+    .episode-description {
+        font-size: 0.72rem; line-height: 1.25;
+        display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .episode-stars { transform: scale(0.8); }
+    .back-btn { padding: 6px 18px; font-size: 0.95rem; margin-top: 0; box-shadow: 0 3px 0 var(--ink-deep); }
+}
+
+/* ---------- Иконки управления: одинаковый размер круга ----------
+   В исходных PNG круг занимает разную долю холста (от 60% до 80%),
+   поэтому масштаб подобран под каждую иконку: круг везде 56px. */
+.control-btn { width: 64px; height: 64px; background-size: 94px 94px; }
+#auto-btn          { background-size: 94px 94px; }  /* круг 572/960 */
+#log-btn           { background-size: 78px 78px; }  /* круг 686/960 */
+#settings-game-btn { background-size: 70px 70px; }  /* круг 770/960 */
+#menu-return-btn   { background-size: 83px 83px; }  /* круг 646/960 */
+
+/* ---------- Аватар в диалоге: не задевает рамку ---------- */
+.dialog-box:not(.no-portrait) { min-height: 190px; padding-left: 190px; }
+.dialog-box::before { width: 136px; height: 136px; left: 24px; }
+
+/* ---------- Кнопки меню: одна ширина, появляются по очереди ---------- */
+.menu-buttons .menu-btn { width: 380px; min-width: 0; padding-left: 1rem; padding-right: 1rem; }
+.menu-btn-secondary:nth-child(4) { animation-delay: 0.6s; }
+.menu-btn-minigame { flex-direction: column; gap: 0.1rem; }
+.menu-btn-minigame .btn-lock { margin-top: 0; font-size: 0.8rem; }
+@media (max-width: 768px) { .menu-buttons .menu-btn { width: 280px; } }
+
+/* ---------- Без эмодзи: значки, подписи, подсказки ---------- */
+.cp-icon { display: block; }
+.btn-primary { text-transform: none; letter-spacing: 0; }
+
+.rotate-icon { color: var(--window); }
+
+.crack-toggle-pass { color: var(--dusk-lo); display: flex; }
+.crack-toggle-pass:hover { color: var(--window); }
+
+.crack-time-label { text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--dusk-lo); font-weight: 700; }
+.crack-time-value { text-shadow: none; }
+.crack-info { background: var(--ink); border: 3px solid var(--ink-deep); border-radius: 14px; }
+.crack-input { background: var(--ink); border: 3px solid var(--ink-deep); border-radius: 12px; }
+.crack-input:focus { border-color: var(--window); box-shadow: none; }
+.crack-strength-bar-wrap { background: var(--ink); }
+
+/* Подсказки: квадратик-маркер вместо эмодзи; заполняется, когда условие выполнено */
+.crack-tip { background: var(--ink); border: 2px solid var(--ink-deep); border-radius: 10px; color: var(--dusk-lo); font-weight: 700; }
+.crack-tip::before {
+    content: '';
+    flex: 0 0 16px; height: 16px;
+    border: 3px solid currentColor;
+    border-radius: 5px;
+    transition: background-color 0.15s;
+}
+.crack-tip.active { color: var(--mint); border-left-color: var(--ink-deep); background: var(--ink); }
+.crack-tip.active::before { background: var(--mint); }
+
+/* Результаты сортировки */
+.sort-result-item { background: var(--ink); border: 3px solid var(--ink-deep); color: #fff; }
+.sort-mark { display: flex; }
+.sort-mark.ok { color: var(--mint); }
+.sort-mark.bad { color: var(--coral); }
+.sort-result-item.correct { border-color: var(--mint); }
+.sort-result-item.wrong { border-color: var(--coral); }
+
+/* ---------- Макет страницы сайта в заданиях «Проверь сайт» ---------- */
+.quiz-with-site { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.quiz-site-col { position: sticky; top: 0; }
+.quiz-with-site .quiz-question { margin-top: 0; }
+.quiz-with-site .quiz-options { margin: 14px 0; }
+
+.site-mock {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 0 var(--ink-deep);
+    color: #26304f;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    user-select: none;
+}
+.site-bar { background: var(--dusk-lo); border-bottom: 3px solid var(--ink); padding: 7px 10px; }
+.site-url {
+    display: block;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.site-page { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.site-banner {
+    background: #ff4d3d;
+    color: #fff;
+    font-family: 'KidMainWords', sans-serif;
+    font-size: 1.45rem;
+    text-align: center;
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+.site-subline { text-align: center; font-weight: 800; }
+.site-timer {
+    text-align: center;
+    background: #fff3c4;
+    border: 2px dashed #d99a2b;
+    border-radius: 8px;
+    padding: 3px 6px;
+    font-weight: 800;
+}
+.site-tablets { display: flex; justify-content: center; gap: 10px; }
+.site-tablets i {
+    width: 46px; height: 32px;
+    background: #3b6cc4;
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 3px #8fb0f0;
+}
+.site-tablets i:nth-child(2) { background: #4fd1a5; box-shadow: inset 0 0 0 3px #b5efdc; }
+.site-tablets i:nth-child(3) { background: #f7c15a; box-shadow: inset 0 0 0 3px #fde3a6; }
+.site-form { background: var(--dusk); border: 2px solid var(--ink); border-radius: 8px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; }
+.site-form-title { font-weight: 900; color: var(--ink); }
+.site-field { background: #fff; border: 2px solid var(--dusk-lo); border-radius: 6px; padding: 2px 8px; color: #7a82a3; font-weight: 700; }
+.site-submit { background: var(--ink); color: #fff; text-align: center; border-radius: 6px; padding: 4px; font-weight: 900; }
+.site-reviews { display: flex; flex-direction: column; gap: 3px; font-style: italic; color: #4a5278; }
+.site-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; border-top: 2px solid var(--dusk-lo); padding-top: 6px; font-weight: 700; color: #4a5278; }
+.site-link { text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 820px) {
+    .quiz-with-site { grid-template-columns: 1fr; }
+    .quiz-site-col { position: static; }
+}
+
+/* Вопросы со страницей сайта: панель выше, макет компактнее — виден целиком */
+.task-container:has(.quiz-with-site) { height: 88vh; max-height: 780px; padding-top: 24px; padding-bottom: 24px; }
+.task-container:has(.quiz-with-site) h2 { font-size: 1.4rem; margin-bottom: 10px; }
+.site-page { gap: 6px; padding: 8px 10px 10px; }
+.site-bar { padding: 5px 8px; }
+.site-banner { font-size: 1.25rem; padding: 4px 8px; }
+.site-tablets i { height: 24px; width: 40px; }
+.site-form { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 6px 8px; }
+.site-form-title, .site-submit { grid-column: 1 / -1; }
+.site-reviews { gap: 1px; }
+.site-foot { padding-top: 4px; }
+
+/* ---------- Карточка правил: «нельзя», «можно», «запомни» ---------- */
+.rule-item { background: var(--ink); border: 3px solid var(--ink-deep); border-left-width: 3px; border-radius: 14px; color: #fff; }
+.rule-text strong { color: var(--window); font-size: 1.15rem; font-weight: 900; margin-bottom: 3px; }
+.rule-icon { background: var(--ink-deep); border: none; color: var(--window); border-radius: 10px; }
+
+.rule-item.rule-no   { border-color: var(--coral); }
+.rule-item.rule-yes  { border-color: var(--mint); }
+.rule-item.rule-note { border-color: var(--window); background: var(--sky-hi); }
+.rule-no  .rule-icon { background: var(--coral); color: var(--ink); }
+.rule-yes .rule-icon { background: var(--mint);  color: var(--ink); }
+.rule-note .rule-icon { background: var(--window); color: var(--ink); font-weight: 900; font-size: 1.4rem; }
+.rule-no  .rule-text strong { color: var(--coral); }
+.rule-yes .rule-text strong { color: var(--mint); }
+
+/* пояснения к «нельзя» — вложенные, спокойнее */
+.rule-item.rule-sub { margin-left: 36px; padding: 10px 16px; border-width: 2px; border-color: rgba(255, 116, 103, 0.45); font-size: 1rem; }
+.rule-sub .rule-icon { width: 28px; height: 28px; min-width: 28px; background: transparent; color: var(--coral); }
+.rule-sub .rule-icon svg { width: 18px; height: 18px; }
+.rules-list { gap: 10px; }
+
+/* «Правда / Ложь»: после ответа ненужная кнопка нейтральная (серо-синяя), а не полупрозрачная зелёная */
+.tf-btn.dimmed {
+    background: var(--sky-hi);
+    border-color: var(--ink);
+    color: var(--dusk-lo);
+    opacity: 0.65;
+}
+
+/* ---------- Выбор мини-игры: плоские карточки-наклейки, как остальной интерфейс ---------- */
+.game-select-cards { align-items: stretch; gap: 24px; }
+.game-select-card {
+    background: var(--dusk);
+    border: var(--outline);
+    border-radius: 16px;
+    box-shadow: var(--lift);
+    padding: 22px 18px 24px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+.game-select-card:hover {
+    background: #fff;
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: var(--lift-hover);
+}
+.game-select-card:active { transform: translateY(4px); box-shadow: var(--lift-press); }
+.game-select-card:focus-visible { outline: 3px solid var(--window); outline-offset: 3px; }
+.game-select-icon {
+    width: 96px; height: 96px;
+    background: var(--ink);
+    border: none;
+    border-radius: 14px;
+    padding: 10px;
+}
+.game-select-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
+.game-select-name { color: var(--ink); text-shadow: none; font-size: 1.35rem; }
+.game-select-desc { color: var(--ink); font-weight: 700; opacity: 0.8; }
+.game-select-cancel {
+    background: var(--window) !important;
+    border: var(--outline) !important;
+    color: var(--ink) !important;
+}
+
+/* ---------- Мини-игры: кнопки «Назад в меню» и выход ---------- */
+.virus-back-btn,
+.vs-back-btn {
+    background: var(--dusk) !important;
+    border: var(--outline) !important;
+    color: var(--ink) !important;
+    opacity: 1 !important;
+    box-shadow: var(--lift);
+}
+.virus-back-btn:hover,
+.vs-back-btn:hover { background: #fff !important; }
+#virus-exit-btn {
+    position: absolute;
+    top: 84px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    z-index: 10000;
+    background-image: url('../assets/photos/Ui/home.png');
+}

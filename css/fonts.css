@@ -1,17 +1,10 @@
 /* ============================================
-   ШРИФТЫ ДЛЯ ИГРЫ КИБЕР-ПАТРУЛЬ
+   ШРИФТЫ ИГРЫ «КИБЕР-ПАТРУЛЬ»
+   Все шрифты лежат в проекте (web/fonts/) и не зависят от
+   Google Fonts, который в России открывается нестабильно.
    ============================================ */
 
-/* 
-   ИНСТРУКЦИЯ ПО ДОБАВЛЕНИЮ ШРИФТОВ:
-   
-   1. Скачайте шрифты в формате .woff2 или .ttf
-   2. Поместите файлы в папку web/fonts/
-   3. Раскомментируйте и настройте @font-face ниже
-*/
-
-/* === ПРИМЕР 1: Локальный шрифт (TTF/WOFF2) === */
-/* Детский шрифт для заглавных слов */
+/* Заголовки — авторский детский шрифт проекта */
 @font-face {
     font-family: 'KidMainWords';
     src: url('../fonts/kid_for_main_words.ttf') format('truetype');
@@ -20,19 +13,20 @@
     font-display: swap;
 }
 
-/* === ПРИМЕР 2: Google Fonts (Fredoka - детский округлый) === */
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
-
-/* === ПРИМЕР 3: Google Fonts (Baloo 2 - игривый детский) === */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap');
-
-/* === ПРИМЕР 4: Google Fonts (Bubblegum Sans - пузырчатый) === */
-@import url('https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap');
-
-/* 
-   ИСПОЛЬЗОВАНИЕ В STYLE.CSS:
-   
-   font-family: 'Fredoka', sans-serif;
-   font-family: 'Baloo 2', sans-serif;
-   font-family: 'Bubblegum Sans', sans-serif;
-*/
+/* Основной текст — Nunito (вариативный, кириллица + латиница) */
+@font-face {
+    font-family: 'Nunito';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../fonts/nunito-cyrillic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: 'Nunito';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../fonts/nunito-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

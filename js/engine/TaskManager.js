@@ -1,3 +1,11 @@
+/* Иконки-значки вместо эмодзи (рисуются линиями, цвет берут из текста) */
+const CP_ICONS = {
+    check: '<svg class="cp-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>',
+    cross: '<svg class="cp-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    eye:   '<svg class="cp-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff:'<svg class="cp-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>'
+};
+
 /**
  * ============================================
  * TASK MANAGER - Менеджер интерактивных заданий
@@ -149,6 +157,31 @@ class TaskManager {
         }
     }
 
+    /**
+     * Список правил. Если у правил есть поле kind (no / yes / note) — рисуем метки
+     * «нельзя», «можно», «запомни»; иначе — нумерация буквами A, B, C…
+     * sub: true — вложенное пояснение к предыдущему пункту.
+     */
+    _renderRulesList(rules) {
+        const marked = rules.some(r => r.kind);
+        const items = rules.map((r, i) => {
+            const text = `${r.title ? '<strong>' + r.title + '</strong>' : ''}${r.text}`;
+            if (!marked) {
+                return `<div class="rule-item" style="animation-delay:${i * 0.1}s">
+                    <span class="rule-icon">${String.fromCharCode(65 + i)}</span>
+                    <span class="rule-text">${text}</span>
+                </div>`;
+            }
+            const kind = r.kind || 'note';
+            const icon = kind === 'no' ? CP_ICONS.cross : kind === 'yes' ? CP_ICONS.check : '!';
+            return `<div class="rule-item rule-${kind}${r.sub ? ' rule-sub' : ''}" style="animation-delay:${i * 0.1}s">
+                <span class="rule-icon">${icon}</span>
+                <span class="rule-text">${text}</span>
+            </div>`;
+        });
+        return `<div class="rules-list">${items.join('')}</div>`;
+    }
+
     /* ================================================
        ЭТАП 1: ПРАВИЛА ПАРОЛЯ (с 5-сек таймером)
     ================================================ */
@@ -166,15 +199,7 @@ class TaskManager {
         this.taskContent.innerHTML = `
             <h2>Правила надёжного пароля</h2>
             <p class="task-subtitle">Прочитай внимательно — потом проверим!</p>
-            <div class="rules-list">
-                ${rules.map((r, i) => `
-                    <div class="rule-item" style="animation-delay:${i * 0.1}s">
-                        <span class="rule-icon">${String.fromCharCode(65 + i)}</span>
-                        <span class="rule-text">
-                            <strong>${r.title}</strong>${r.text}
-                        </span>
-                    </div>`).join('')}
-            </div>
+            ${this._renderRulesList(rules)}
             <button class="btn-timer" id="rules-ok-btn" disabled>
                 Понятно
                 <span class="btn-timer-count" id="timer-count">${TIMER_SEC}</span>
@@ -194,7 +219,7 @@ class TaskManager {
                 countEl.style.display = 'none';
                 btn.classList.add('ready');
                 btn.disabled = false;
-                btn.textContent = 'Понятно! Поехали →';
+                btn.textContent = 'Понятно! Поехали';
             }
         }, 1000);
 
@@ -209,15 +234,7 @@ class TaskManager {
         this.taskContent.innerHTML = `
             <h2>${heading}</h2>
             <p class="task-subtitle">Прочитай внимательно — потом проверим!</p>
-            <div class="rules-list">
-                ${rules.map((r, i) => `
-                    <div class="rule-item" style="animation-delay:${i * 0.1}s">
-                        <span class="rule-icon">${String.fromCharCode(65 + i)}</span>
-                        <span class="rule-text">
-                            ${r.title ? '<strong>' + r.title + '</strong>' : ''}${r.text}
-                        </span>
-                    </div>`).join('')}
-            </div>
+            ${this._renderRulesList(rules)}
             <button class="btn-timer" id="rules-ok-btn" disabled>
                 Понятно
                 <span class="btn-timer-count" id="timer-count">${TIMER_SEC}</span>
@@ -236,7 +253,7 @@ class TaskManager {
                 countEl.style.display = 'none';
                 btn.classList.add('ready');
                 btn.disabled = false;
-                btn.textContent = 'Понятно! Поехали →';
+                btn.textContent = 'Понятно! Поехали';
             }
         }, 1000);
 
@@ -266,7 +283,7 @@ class TaskManager {
         let selectedIdx = null;
 
         this.taskContent.innerHTML = `
-            <h2>🔀 Рассортируй пароли</h2>
+            <h2>Рассортируй пароли</h2>
             <p class="task-subtitle">Выбери пароль слева, затем нажми на нужный бокс справа</p>
             <div class="sort-arena" id="sort-arena">
                 <svg class="sort-svg" id="sort-svg"></svg>
@@ -280,18 +297,16 @@ class TaskManager {
 
                 <div class="sort-boxes">
                     <div class="sort-box strong" id="box-strong">
-                        <span class="sort-box-icon">💪</span>
                         <span class="sort-box-label">Сильный пароль</span>
                         <span class="sort-box-count" id="count-strong">0 / ${passwords.filter(p=>p.strong).length}</span>
                     </div>
                     <div class="sort-box weak" id="box-weak">
-                        <span class="sort-box-icon">💀</span>
                         <span class="sort-box-label">Слабый пароль</span>
                         <span class="sort-box-count" id="count-weak">0 / ${passwords.filter(p=>!p.strong).length}</span>
                     </div>
                 </div>
             </div>
-            <button class="btn-primary" id="sort-submit-btn" style="margin-top:16px">Готово →</button>
+            <button class="btn-primary" id="sort-submit-btn" style="margin-top:16px">Готово</button>
         `;
 
         const svg       = document.getElementById('sort-svg');
@@ -308,7 +323,7 @@ class TaskManager {
         };
 
         // Цвет линии
-        const lineColor = (type) => type === 'strong' ? '#2ecc71' : '#e74c3c';
+        const lineColor = (type) => type === 'strong' ? '#4fd1a5' : '#ff7467';
 
         // Перерисовать все линии
         const redrawLines = () => {
@@ -395,8 +410,8 @@ class TaskManager {
             const unassigned = [...assigned.values()].filter(v => !v).length;
             if (unassigned > 0) {
                 const btn = document.getElementById('sort-submit-btn');
-                btn.textContent = `⚠️ Осталось распределить: ${unassigned}`;
-                setTimeout(() => btn.textContent = 'Готово →', 2000);
+                btn.textContent = `Осталось распределить: ${unassigned}`;
+                setTimeout(() => btn.textContent = 'Готово', 2000);
                 return;
             }
             this._showSortResults(passwords, assigned, taskData);
@@ -417,18 +432,18 @@ class TaskManager {
         const pct = Math.round(correct / passwords.length * 100);
 
         this.taskContent.innerHTML = `
-            <h2>${pct >= 70 ? '🎉 Отлично!' : '📚 Неплохо!'}</h2>
+            <h2>${pct >= 70 ? 'Отлично!' : 'Неплохо!'}</h2>
             <p class="task-subtitle">Ты правильно определил ${correct} из ${passwords.length} паролей (${pct}%)</p>
             <div class="sort-results">
                 ${items.map(({p, isOk, rightType}) => `
                     <div class="sort-result-item ${isOk ? 'correct' : 'wrong'}">
-                        <span>${isOk ? '✅' : '❌'}</span>
+                        <span class="sort-mark ${isOk ? 'ok' : 'bad'}">${isOk ? CP_ICONS.check : CP_ICONS.cross}</span>
                         <span style="flex:1;font-family:'Courier New',monospace">${p.text}</span>
-                        <span style="opacity:0.7">${rightType === 'strong' ? '💪 Сильный' : '💀 Слабый'}</span>
+                        <span style="opacity:0.7">${rightType === 'strong' ? 'Сильный' : 'Слабый'}</span>
                     </div>`).join('')}
             </div>
             <button class="btn-primary" id="sort-next-btn" style="margin-top:20px">
-                Следующее задание →
+                Следующее задание
             </button>
         `;
 
@@ -442,14 +457,14 @@ class TaskManager {
 
     _startCrackGame(taskData, sortCorrect, sortTotal) {
         this.taskContent.innerHTML = `
-            <h2>⏱️ Симулятор взломщика</h2>
+            <h2>Симулятор взломщика</h2>
             <p class="task-subtitle">Введи любой пароль и узнай — сколько времени нужно хакеру чтобы его взломать</p>
 
             <div class="crack-container">
                 <div class="crack-input-wrap">
                     <input type="password" class="crack-input" id="crack-input"
                            placeholder="Введи пароль..." autocomplete="new-password" spellcheck="false">
-                    <button class="crack-toggle-pass" id="crack-toggle" title="Показать/скрыть">👁️</button>
+                    <button class="crack-toggle-pass" id="crack-toggle" title="Показать/скрыть" aria-label="Показать или скрыть пароль">${CP_ICONS.eye}</button>
                     <div class="crack-strength-bar-wrap">
                         <div class="crack-strength-bar" id="crack-bar"></div>
                     </div>
@@ -462,15 +477,15 @@ class TaskManager {
                 </div>
 
                 <div class="crack-tips">
-                    <div class="crack-tip" id="tip-len">📏 Минимум 8 символов</div>
-                    <div class="crack-tip" id="tip-case">🔡 Заглавные и строчные буквы</div>
-                    <div class="crack-tip" id="tip-num">🔢 Цифры</div>
-                    <div class="crack-tip" id="tip-sym">✨ Спецсимволы (!, ?, *, _)</div>
+                    <div class="crack-tip" id="tip-len">Минимум 8 символов</div>
+                    <div class="crack-tip" id="tip-case">Заглавные и строчные буквы</div>
+                    <div class="crack-tip" id="tip-num">Цифры</div>
+                    <div class="crack-tip" id="tip-sym">Спецсимволы (!, ?, *, _)</div>
                 </div>
             </div>
 
             <button class="btn-primary" id="crack-done-btn" style="margin-top:20px">
-                Всё понятно! Завершить 🎓
+                Всё понятно! Завершить
             </button>
         `;
 
@@ -483,7 +498,7 @@ class TaskManager {
         // Показать/скрыть пароль
         toggle.onclick = () => {
             input.type = input.type === 'password' ? 'text' : 'password';
-            toggle.textContent = input.type === 'password' ? '👁️' : '🙈';
+            toggle.innerHTML = input.type === 'password' ? CP_ICONS.eye : CP_ICONS.eyeOff;
         };
 
         // Расчёт времени взлома
@@ -552,25 +567,25 @@ class TaskManager {
         let label, hint, color, pct;
 
         if (score < 15) {
-            label = 'мгновенно'; color = '#e74c3c'; pct = 5;
+            label = 'мгновенно'; color = '#ff7467'; pct = 5;
             hint  = 'Такой пароль взломают за долю секунды!';
         } else if (score < 25) {
-            label = 'несколько секунд'; color = '#e74c3c'; pct = 15;
+            label = 'несколько секунд'; color = '#ff7467'; pct = 15;
             hint  = 'Очень слабый пароль — добавь больше символов';
         } else if (score < 35) {
             label = 'несколько минут'; color = '#e67e22'; pct = 30;
             hint  = 'Слабовато — попробуй добавить цифры и символы';
         } else if (score < 45) {
-            label = 'несколько часов'; color = '#f39c12'; pct = 45;
+            label = 'несколько часов'; color = '#f7c15a'; pct = 45;
             hint  = 'Неплохо, но можно лучше — добавь заглавные буквы';
         } else if (score < 55) {
-            label = 'несколько дней'; color = '#2ecc71'; pct = 60;
+            label = 'несколько дней'; color = '#4fd1a5'; pct = 60;
             hint  = 'Хороший пароль! Ещё немного и будет отлично';
         } else if (score < 65) {
-            label = 'несколько месяцев'; color = '#2ecc71'; pct = 75;
+            label = 'несколько месяцев'; color = '#4fd1a5'; pct = 75;
             hint  = 'Хороший пароль! Взломать его трудно.';
         } else if (score < 80) {
-            label = 'много лет'; color = '#00d4ff'; pct = 85;
+            label = 'много лет'; color = '#4fd1a5'; pct = 85;
             hint  = 'Отличный пароль — взломать крайне сложно!';
         } else {
             label = 'невозможно взломать!'; color = '#a855f7'; pct = 100;
@@ -594,16 +609,53 @@ class TaskManager {
        ВИКТОРИНА С ВЫБОРОМ
     ================================================ */
 
+    /**
+     * Нарисованная страница сайта (для заданий «Проверь сайт»).
+     * Данные берутся из taskData.site, чтобы контент правился в episodes.js.
+     */
+    _buildSiteMock(site) {
+        const fields  = (site.fields  || []).map(f => `<div class="site-field">${f}</div>`).join('');
+        const reviews = (site.reviews || []).map(r => `<div class="site-review">${r}</div>`).join('');
+        const links   = (site.links   || []).map(l => `<span class="site-link">${l}</span>`).join('');
+        return `
+            <div class="site-mock" role="img" aria-label="Страница сайта конкурса">
+                <div class="site-bar"><span class="site-url">${site.url}</span></div>
+                <div class="site-page">
+                    <div class="site-banner">${site.headline}</div>
+                    <div class="site-subline">${site.subline}</div>
+                    ${site.timer ? `<div class="site-timer">${site.timer}</div>` : ''}
+                    <div class="site-tablets" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <div class="site-form">
+                        <div class="site-form-title">${site.formTitle}</div>
+                        ${fields}
+                        <div class="site-submit">${site.button}</div>
+                    </div>
+                    <div class="site-reviews">${reviews}</div>
+                    <div class="site-foot">${links}</div>
+                </div>
+            </div>`;
+    }
+
     _createChoiceQuiz(taskData) {
         let questionHtml = (taskData.question || '').replace(/\n/g, '<br>');
         this._lastQuizCorrect = false;
 
-        this.taskContent.innerHTML = `
-            <h2>${taskData.title}</h2>
+        // Если у вопроса есть страница сайта — рисуем её рядом с вопросом,
+        // чтобы ребёнок искал признаки обмана на самом деле, а не гадал.
+        const quizBody = `
             <div class="quiz-question">${questionHtml}</div>
             <div class="quiz-options" id="quiz-options"></div>
             <div id="quiz-result" style="display:none"></div>
-            <button class="btn-primary" id="quiz-next" style="display:none">Продолжить →</button>
+            <button class="btn-primary" id="quiz-next" style="display:none">Продолжить</button>`;
+
+        this.taskContent.innerHTML = `
+            <h2>${taskData.title}</h2>
+            ${taskData.site
+                ? `<div class="quiz-with-site">
+                       <div class="quiz-site-col">${this._buildSiteMock(taskData.site)}</div>
+                       <div class="quiz-main-col">${quizBody}</div>
+                   </div>`
+                : quizBody}
         `;
 
         const optionsEl = document.getElementById('quiz-options');
@@ -674,7 +726,7 @@ class TaskManager {
             }
             result.innerHTML = `
                 <div class="${isCorrect ? 'result-correct' : 'result-incorrect'}">
-                    <h3>${isCorrect ? '✅ Правильно!' : '❌ Попробуй ещё раз'}</h3>
+                    <h3>${isCorrect ? 'Правильно!' : 'Попробуй ещё раз'}</h3>
                 </div>`;
             result.style.display = 'block';
             if (isCorrect) {
@@ -733,10 +785,17 @@ class TaskManager {
                     window.game.audioManager.playSoundEffect('trueFalse', sfxPath);
                 }
 
+                // Подсвечиваем зелёным только правильный ответ,
+                // красным — только выбранный неправильный.
                 const btnClicked = answer ? trueBtn : falseBtn;
-                btnClicked.classList.add(isCorrect ? 'correct' : 'incorrect');
                 const otherBtn = answer ? falseBtn : trueBtn;
-                otherBtn.classList.add(s.correct ? 'correct' : 'incorrect');
+                if (isCorrect) {
+                    btnClicked.classList.add('correct');
+                    otherBtn.classList.add('dimmed');
+                } else {
+                    btnClicked.classList.add('dimmed');
+                    otherBtn.classList.add('correct');
+                }
 
                 feedback.innerHTML = `
                     <div class="${isCorrect ? 'result-correct' : 'result-incorrect'}">
@@ -745,10 +804,10 @@ class TaskManager {
                     </div>`;
                 feedback.style.display = 'block';
 
-                setTimeout(() => {
+                this._showNextButton(feedback, current + 1 >= total ? 'Результат' : 'Дальше', () => {
                     current++;
                     renderStatement();
-                }, 2500);
+                });
             };
 
             trueBtn.onclick = () => handleAnswer(true);
@@ -769,11 +828,29 @@ class TaskManager {
                 <div class="tf-results-fill" style="width:${pct}%"></div>
             </div>
             <div class="${cls}"><p>${msg}</p></div>
-            <button class="btn-primary" id="tf-done" style="margin-top:20px">Продолжить →</button>
+            <button class="btn-primary" id="tf-done" style="margin-top:20px">Продолжить</button>
         `;
 
         document.getElementById('tf-done').onclick = () =>
             this._complete({ type: 'true-false', correct, total });
+    }
+
+    /**
+     * Кнопка «Дальше» после ответа — вместо авто-перехода по таймеру,
+     * чтобы ребёнок успел прочитать объяснение.
+     */
+    _showNextButton(container, label, onNext) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-primary task-next-btn';
+        btn.textContent = label;
+        btn.style.marginTop = '14px';
+        btn.onclick = () => {
+            btn.disabled = true;
+            onNext();
+        };
+        container.appendChild(btn);
+        btn.focus({ preventScroll: true });
+        if (btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     /* ================================================
@@ -809,7 +886,7 @@ class TaskManager {
                         </button>
                     `).join('')}
                 </div>
-                <button class="btn-primary" id="danger-check" style="margin-top:16px">Проверить →</button>
+                <button class="btn-primary" id="danger-check" style="margin-top:16px">Проверить</button>
                 <div id="danger-feedback" style="display:none"></div>
             `;
 
@@ -847,6 +924,8 @@ class TaskManager {
                         if (wasSelected) {
                             btn.classList.add('incorrect');
                         } else {
+                            // Безопасный пункт, верно НЕ выбранный: не красим в зелёный,
+                            // чтобы ребёнок не принял его за правильный ответ.
                             sitCorrect++;
                             btn.classList.add('safe-ok');
                         }
@@ -869,16 +948,25 @@ class TaskManager {
                 const feedback = document.getElementById('danger-feedback');
                 const allDangerCount = items.filter(i => i.danger).length;
                 const foundDangerCount = [...selected].filter(i => items[i].danger).length;
+                const wrongPicked = [...selected].filter(i => !items[i].danger).length;
+                const perfect = sitCorrect === items.length;
+                let title;
+                if (perfect) title = 'Все опасности найдены!';
+                else if (foundDangerCount === allDangerCount) title = 'Опасности найдены, но лишнее тоже выбрано';
+                else title = `Найдено ${foundDangerCount} из ${allDangerCount} опасностей`;
+                const hint = wrongPicked > 0
+                    ? '<p>Зелёным отмечены настоящие опасности, серым — твой неверный выбор.</p>'
+                    : (!perfect ? '<p>Зелёным отмечены пропущенные опасности.</p>' : '');
                 feedback.innerHTML = `
-                    <div class="${sitCorrect >= items.length * 0.5 ? 'result-correct' : 'result-incorrect'}">
-                        <h3>${foundDangerCount === allDangerCount ? 'Все опасности найдены!' : `Найдено ${foundDangerCount} из ${allDangerCount} опасностей`}</h3>
+                    <div class="${perfect ? 'result-correct' : 'result-incorrect'}">
+                        <h3>${title}</h3>${hint}
                     </div>`;
                 feedback.style.display = 'block';
 
-                setTimeout(() => {
+                this._showNextButton(feedback, current + 1 >= situations.length ? 'Результат' : 'Дальше', () => {
                     current++;
                     renderSituation();
-                }, 2500);
+                });
             };
         };
 
@@ -896,7 +984,7 @@ class TaskManager {
                 <div class="tf-results-fill" style="width:${pct}%"></div>
             </div>
             <div class="${cls}"><p>${msg}</p></div>
-            <button class="btn-primary" id="danger-done" style="margin-top:20px">Продолжить →</button>
+            <button class="btn-primary" id="danger-done" style="margin-top:20px">Продолжить</button>
         `;
 
         document.getElementById('danger-done').onclick = () =>
@@ -970,10 +1058,10 @@ class TaskManager {
                         </div>`;
                     feedback.style.display = 'block';
 
-                    setTimeout(() => {
+                    this._showNextButton(feedback, current + 1 >= scenarios.length ? 'Результат' : 'Дальше', () => {
                         current++;
                         renderScenario();
-                    }, 2800);
+                    });
                 };
             });
         };
@@ -992,7 +1080,7 @@ class TaskManager {
                 <div class="tf-results-fill" style="width:${pct}%"></div>
             </div>
             <div class="${cls}"><p>${msg}</p></div>
-            <button class="btn-primary" id="scenario-done" style="margin-top:20px">Продолжить →</button>
+            <button class="btn-primary" id="scenario-done" style="margin-top:20px">Продолжить</button>
         `;
 
         document.getElementById('scenario-done').onclick = () =>
@@ -1005,9 +1093,9 @@ class TaskManager {
 
     evaluatePasswordStrength(password) {
         const score = this._strengthScore(password);
-        if (score < 40) return { percentage: score, color: '#e74c3c', text: '❌ Слабый' };
-        if (score < 70) return { percentage: score, color: '#f39c12', text: '⚠️ Средний' };
-        return { percentage: score, color: '#2ecc71', text: '✅ Отличный!' };
+        if (score < 40) return { percentage: score, color: '#ff7467', text: 'Слабый' };
+        if (score < 70) return { percentage: score, color: '#f7c15a', text: 'Средний' };
+        return { percentage: score, color: '#4fd1a5', text: 'Отличный!' };
     }
 }
 

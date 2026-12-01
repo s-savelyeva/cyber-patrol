@@ -206,6 +206,8 @@ class VirusBlaster {
         const backBtn = document.getElementById('virus-back-btn');
         if (startBtn) startBtn.onclick = () => this._startGame();
         if (backBtn) backBtn.onclick = () => this.hide();
+        const exitBtn = document.getElementById('virus-exit-btn');
+        if (exitBtn) exitBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.hide(); };
     }
 
     _updateUI() {
@@ -561,7 +563,7 @@ class VirusBlaster {
         for (const ft of this.floatingTexts) {
             ctx.globalAlpha = ft.life;
             ctx.fillStyle = ft.color;
-            ctx.font = 'bold 16px "Baloo 2", sans-serif';
+            ctx.font = 'bold 16px "Nunito", sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(ft.text, ft.x, ft.y);
         }
@@ -569,13 +571,13 @@ class VirusBlaster {
 
         if (this.damageMultiplier > 1) {
             ctx.fillStyle = '#44cc44';
-            ctx.font = 'bold 12px "Baloo 2", sans-serif';
+            ctx.font = 'bold 12px "Nunito", sans-serif';
             ctx.textAlign = 'left';
             ctx.fillText(`УРОН x${this.damageMultiplier.toFixed(1)}`, 10, H - 10);
         }
 
         ctx.fillStyle = 'rgba(255,255,255,0.3)';
-        ctx.font = '11px "Baloo 2", sans-serif';
+        ctx.font = '11px "Nunito", sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(`Волна ${Math.floor(this.gameTime / 600) + 1}`, W - 10, H - 10);
     }
